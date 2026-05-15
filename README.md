@@ -68,25 +68,7 @@ ai-ticketing-node/
 └── render.yaml
 ```
 
-## Old Python file → new Node.js file mapping
 
-| Original FastAPI project | Migrated Node.js project |
-| --- | --- |
-| `backend/main.py` | `backend/src/server.js` |
-| `backend/database.py` | `backend/src/config/database.js` |
-| `backend/models.py` | `backend/prisma/schema.prisma` |
-| `backend/schemas.py` | `backend/src/models/serializers.js` + controller validation |
-| `backend/routers/tickets.py` | `backend/src/routes/tickets.js` + `backend/src/controllers/ticketController.js` |
-| `backend/routers/employees.py` | `backend/src/routes/employees.js` + `backend/src/controllers/employeeController.js` |
-| `backend/routers/analytics.py` | `backend/src/routes/analytics.js` + `backend/src/controllers/analyticsController.js` |
-| `backend/ai_service.py` | `backend/src/services/aiService.js` |
-| `backend/routing_engine.py` | `backend/src/services/routingEngine.js` |
-| `backend/assignee_engine.py` | `backend/src/services/assigneeEngine.js` |
-| `backend/seed_data.py` | `backend/src/prisma/seed.js` |
-| FastAPI WebSocket manager | Socket.io in `backend/src/server.js` |
-| None | `backend/src/routes/auth.js` + `backend/src/middleware/auth.js` |
-
-## Migration decisions
 
 1. **PostgreSQL + Prisma** were chosen over MySQL + Sequelize because Prisma gives a cleaner migration path, strong schema visibility, and easy deployment on Render/Railway.
 2. The React UI was intentionally kept close to the original project. To avoid a hidden frontend rewrite, the Express API preserves the old FastAPI response contract (`created_at`, `assignee_name`, `is_employee_reply`, etc.) through serializers.
