@@ -1,0 +1,17 @@
+﻿# Dependencies
+node_modules/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local databases and generated output
+*.db
+dist/
+coverage/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/

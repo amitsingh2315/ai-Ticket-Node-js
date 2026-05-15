@@ -1,0 +1,190 @@
+﻿openapi: 3.0.3
+info:
+  title: AI Ticketing System API
+  version: 2.0.0
+  description: Express.js migration of the original FastAPI ticketing backend.
+servers:
+  - url: http://localhost:5000/api
+    description: Local development
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [Health]
+      security: []
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register a standard user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201': { description: User registered }
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login and receive JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200': { description: Login successful }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current authenticated user
+      responses:
+        '200': { description: Current user }
+  /tickets:
+    get:
+      tags: [Tickets]
+      summary: List tickets
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: department
+          schema: { type: string }
+        - in: query
+          name: severity
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        '200': { description: Ticket list }
+    post:
+      tags: [Tickets]
+      summary: Create ticket and trigger AI analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreateRequest'
+      responses:
+        '201': { description: Ticket created }
+  /tickets/{id}:
+    get:
+      tags: [Tickets]
+      summary: Get one ticket
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200': { description: Ticket details }
+  /tickets/{id}/status:
+    patch:
+      tags: [Tickets]
+      summary: Update ticket status (admin only)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string }
+                actor: { type: string }
+      responses:
+        '200': { description: Status updated }
+  /tickets/{id}/replies:
+    get:
+      tags: [Replies]
+      summary: Get ticket replies
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200': { description: Reply list }
+    post:
+      tags: [Replies]
+      summary: Add ticket reply
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplyCreateRequest'
+      responses:
+        '201': { description: Reply created }
+  /employees:
+    get:
+      tags: [Employees]
+      summary: List employees (admin only)
+      responses:
+        '200': { description: Employee list }
+    post:
+      tags: [Employees]
+      summary: Create employee (admin only)
+      responses:
+        '201': { description: Employee created }
+  /analytics/overview:
+    get:
+      tags: [Analytics]
+      summary: Analytics overview (admin only)
+      responses:
+        '200': { description: Dashboard metrics }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TicketId:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer }
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    TicketCreateRequest:
+      type: object
+      required: [description]
+      properties:
+        title: { type: string }
+        description: { type: string, minLength: 10 }
+        user_email: { type: string, format: email, description: Required for admins; inferred from JWT for standard users. }
+        attachment_url: { type: string, nullable: true }
+    ReplyCreateRequest:
+      type: object
+      required: [content]
+      properties:
+        author_email: { type: string }
+        author_name: { type: string }
+        content: { type: string }
+        is_employee_reply: { type: boolean }
